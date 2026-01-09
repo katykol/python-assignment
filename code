@@ -1,0 +1,70 @@
+
+import os 
+print(os.getcwd())
+
+# Import libraries 
+import numpy as np
+import matplotlib.pyplot as plt
+
+def analyse_temperatures(temperature_array):
+    mean_temperature = np.mean(temperature_array)
+    maximum_temperature = np.max(temperature_array)
+    return mean_temperature, maximum_temperature
+
+def main():
+    print("--- Temperature analysis ---")
+
+    try:
+        raw_data = np.loadtxt(fname='teploty.txt', delimiter=',', skiprows=1)
+    except OSError:
+        print("Error: File 'teploty.txt' not found.")
+        return
+
+    # Arrays 
+    days = raw_data[:, 0]
+    temperatures = raw_data[:, 1]
+
+    
+    prum_teplota, max_teplota = analyse_temperatures(temperatures)
+
+    print(f"Loaded {len(days)} records.")
+    print(f"The mean temperature is: {prum_teplota:.2f} ° C")
+    print(f"The maximum temperature is: {max_teplota:.2f} ° C")
+
+   
+    freezing_days = 0
+    print("\nDetails of freezing days:")
+    
+    for i in range(len(temperatures)):  # loop 
+        current_temperature = temperatures[i]
+        day = int(days[i])
+        
+        # decision 
+        if current_temperature < 0:
+            freezing_days = freezing_days + 1
+            print(f" - Day {day}: {current_temperature} °C (It is freezing!)")
+        elif current_temperature == 0:
+            print(f" - Day {day}: {current_temperature} ° C (Freezing point.)")
+            
+    print(f"\nTotal number of freezing days: {freezing_days}")
+
+    # graph
+    plt.figure(figsize=(10, 6))
+    plt.plot(days, temperatures, label='Day temperatures', color='blue', marker='o')
+    
+    prumer_line = np.full_like(days, prum_teplota)
+    plt.plot(days, prumer_line, label=f'Mean ({prum_teplota:.2f} °C)', color='red', linestyle='--')
+
+    plt.title("Temperature development during the monitored period")
+    plt.xlabel("Day")
+    plt.ylabel("Temperature [° C]")
+    plt.grid(True)
+    plt.legend()
+    
+    # Uložení a zobrazení grafu
+    print("Generating the graph...")
+    plt.show()
+
+# Spuštění hlavního programu
+if __name__ == "__main__":
+    main()
